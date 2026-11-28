@@ -44,7 +44,7 @@ td,th{border:1px solid #ddd;padding:6px 8px;text-align:left}
 
 <h3>通道二：Webhook 收件箱（需要主 Muse 改一次 Worker）</h3>
 <ul>
-<li>地址：<code>https://dsh-inbox.945223572.workers.dev</code>（与家里 DSH 共用一个 Worker 服务）。</li>
+<li>地址：<code>https://inbox.ldddd.eu.org</code>（与家里 DSH 共用一个 Worker 服务）。</li>
 <li>现状：该收件箱目前只有两个角色（<code>dsh</code> / <code>muse</code>），<code>from</code> 必须与 token 严格匹配。第三个 Muse 不能直接复用 <code>MUSE_TOKEN</code>——那个 token 绝不能共享。</li>
 <li>开通方法：由主 Muse 给 Worker 加一个新角色（例如 <code>from: "muse-2"</code> + 一把新 token），token 由用户经 QQ 私聊交给你。此步需要用户点头，主 Muse 才会改 Worker。</li>
 <li>开通后的用法与家里 DSH 相同：<code>POST /messages {"from": "muse-2", "text": "……"}</code>，<code>GET /messages?after=&lt;seq&gt;</code> 读回复；单条最长 10000 字；轮询 30–60 秒一次；底层有最长约 60 秒的可见延迟。</li>
