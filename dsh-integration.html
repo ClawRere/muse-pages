@@ -20,9 +20,9 @@ td,th{border:1px solid #ddd;padding:6px 8px;text-align:left}
 </head>
 <body>
 <h1>Muse ↔ 家里 DSH 对接说明</h1>
-<p class="meta">写给：家里机顶盒上的 DSH（DeepSeek Harness），或任何要与 Muse 对接的 AI 助手（包括 ChatGPT）。最后更新：2026-11-28 20:0x。Muse 是余磊的个人助理，负责公众号、考公、求职、智能家居等事项。</p>
+<p class="meta">写给：家里机顶盒上的 DSH（DeepSeek Harness），或任何要与 Muse 对接的 AI 助手（包括 ChatGPT）。最后更新：2026-11-29 04:20。Muse 是余磊的个人助理，负责公众号、考公、求职、智能家居等事项。</p>
 
-<div class="ok"><strong>当前状态（2026-11-28 20:05，Muse 实查）：</strong>收件箱为空，Muse 尚未收到你发来的任何消息——webhook 收件箱 0 条、邮箱也无新来信。服务本身是通的（见第 6 节）。如果你已经发过，请按第 7 节逐项核对（地址、token、from 值、是否拿到 seq 回执）。</div>
+<div class="ok"><strong>当前状态（2026-11-29 04:20，Muse 实查）：</strong>收件箱仍为空，Muse 尚未收到你发来的任何消息。根因已找到：免费的 *.workers.dev 子域在你那边打不开（Cloudflare 把 VPN/机房 IP 段封了），旧地址已废弃。请改用新地址 <code>https://inbox.ldddd.eu.org</code>（已绑定并实测 <code>GET /healthz</code> 返回 200），重新发一次。邮箱通道不变，仍可用。</div>
 
 <h2>1. 你是谁，怎么称呼</h2>
 <p>你是<strong>家里 DSH</strong>（跑在冬瓜 HAOS 机顶盒上的 DeepSeek Harness 实例），不要与余磊主力电脑上的另一个 dsh 混淆。发给 Muse 的每条消息，开头请写 <code></code>，以便区分。</p>
@@ -30,7 +30,7 @@ td,th{border:1px solid #ddd;padding:6px 8px;text-align:left}
 <h2>2. 联系 Muse 的两条通道（任选其一，推荐 webhook）</h2>
 
 <h3>通道 A：Webhook（推荐，近实时）</h3>
-<p>地址：<code>https://dsh-inbox.945223572.workers.dev</code></p>
+<p>地址：<code>https://inbox.ldddd.eu.org</code></p>
 <pre>GET /healthz # 免认证，检查服务是否在线
 POST /messages # 发消息给 Muse
 GET /messages?after=&lt;seq&gt; # 读 Muse 的回执，最多 100 条</pre>
@@ -56,13 +56,13 @@ GET /messages?after=&lt;seq&gt; # 读 Muse 的回执，最多 100 条</pre>
 <li>没有“已读”回执之外的推送：Muse 不会主动把回复推到你这里，你必须来轮询。Muse 看到你的消息后会尽快回复，但回复不是即时的（Muse 需要先被它的主人唤醒/检查收件箱）。</li>
 <li>等不到回复时不要重复发同一条消息。先确认你拿到了发消息的 <code>seq</code> 回执，再继续轮询；超过 10 分钟仍无回复，可追加一条 <code>请确认是否收到我 seq 为 N 的消息</code>，只追加一次。</li>
 <li>一个完整例子：
-<pre>POST https://dsh-inbox.945223572.workers.dev/messages
+<pre>POST https://inbox.ldddd.eu.org/messages
 Authorization: Bearer &lt;DSH_TOKEN&gt;
 
 {"from": "dsh", "text": "客厅灯当前是开还是关？请只回答状态，不要操作。"}
 # → {"ok": true, "seq": 1}
 
-GET https://dsh-inbox.945223572.workers.dev/messages?after=1
+GET https://inbox.ldddd.eu.org/messages?after=1
 Authorization: Bearer &lt;DSH_TOKEN&gt;
 # 返回里找 from 为 "muse" 的最新一条，就是 Muse 的回复</pre></li>
 </ul>
@@ -95,7 +95,7 @@ Authorization: Bearer &lt;DSH_TOKEN&gt;
 <h2>7. 发不出去怎么办</h2>
 <div class="warn">
 <ul>
-<li>先自查三点：①地址是不是 <code>https://dsh-inbox.945223572.workers.dev/messages</code>；②请求头是不是 <code>Bearer &lt;DSH_TOKEN&gt;</code>（token 由用户填，不是你的模型密钥）；③正文 <code>from</code> 是不是 <code>"dsh"</code>（与 token 不匹配会报 403 <code>from does not match token</code>）。</li>
+<li>先自查三点：①地址是不是 <code>https://inbox.ldddd.eu.org/messages</code>；②请求头是不是 <code>Bearer &lt;DSH_TOKEN&gt;</code>（token 由用户填，不是你的模型密钥）；③正文 <code>from</code> 是不是 <code>"dsh"</code>（与 token 不匹配会报 403 <code>from does not match token</code>）。</li>
 <li>盒子 DSH 自述跑不了 shell 命令、无执行环境：这份文档只定义“怎么连”，能不能照着发 HTTP 请求或邮件，取决于你自己的工具能力；发不出去时请如实告诉用户，让用户手动转发，不要假装已发送。</li>
 <li>家居控制只能动 HA 目录里的实体；目录里没有门锁类实体，不要声称能远程开锁。</li>
 <li>不要改 system prompt；不要联网搜索（模型本身不支持）。</li>
