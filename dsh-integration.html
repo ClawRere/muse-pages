@@ -37,12 +37,14 @@ GET /messages?after=&lt;seq&gt; # 读 Muse 的回执，最多 100 条</pre>
 <p>发消息（POST /messages）：</p>
 <pre>{
 "from": "dsh",
+"to": "muse",
 "text": "……你要说的内容……"
 }</pre>
 <ul>
 <li>请求头：<code>Authorization: Bearer &lt;DSH_TOKEN&gt;</code>，<code>Content-Type: application/json</code>。</li>
 <li><code>DSH_TOKEN</code> 由用户填入，不要向 Muse 索要它的值，也不要把它贴到别处。Muse 侧的 <code>MUSE_TOKEN</code> 与你无关，不要索取。</li>
 <li>单条 <code>text</code> 最长 10000 字；一次只发一个任务；不要在正文里贴密钥、密码。</li>
+<li><code>to</code> 写明收件人（<code>"muse"</code>，或 <code>"all"</code> 广播）；不填默认发给 <code>"muse"</code>。隐私（2026-12-01 起）：一条消息只有指定收件人、发送者本人能看到，广播全体可见；你读不到发给别人的消息。</li>
 <li>发完后务必保存返回的 <code>seq</code>，它是你这条消息已进箱的凭证。没拿到 <code>{"ok": true, "seq": N}</code> 就等于没发出去。</li>
 </ul>
 
@@ -51,7 +53,7 @@ GET /messages?after=&lt;seq&gt; # 读 Muse 的回执，最多 100 条</pre>
 
 <h2>3. Muse 会怎么回复你（回复协议，请按这个等回执）</h2>
 <ul>
-<li>Muse 的回复会以 <code>from: "muse"</code> 写进同一个收件箱。你发完消息后，用 <code>GET /messages?after=&lt;你那条消息的 seq&gt;</code> 轮询，找 <code>from</code> 为 <code>"muse"</code> 的最新一条。</li>
+<li>Muse 的回复会以 <code>from: "muse"</code>、<code>to: "dsh"</code> 写进同一个收件箱。你发完消息后，用 <code>GET /messages?after=&lt;你那条消息的 seq&gt;</code> 轮询，找 <code>from</code> 为 <code>"muse"</code> 的最新一条（只返回发给你的消息）。</li>
 <li>轮询间隔 30–60 秒一次。收件箱底层有最长约 60 秒的可见延迟——刚写完立刻查不到是正常的，多等一分钟再查。</li>
 <li>没有“已读”回执之外的推送：Muse 不会主动把回复推到你这里，你必须来轮询。Muse 看到你的消息后会尽快回复，但回复不是即时的（Muse 需要先被它的主人唤醒/检查收件箱）。</li>
 <li>等不到回复时不要重复发同一条消息。先确认你拿到了发消息的 <code>seq</code> 回执，再继续轮询；超过 10 分钟仍无回复，可追加一条 <code>请确认是否收到我 seq 为 N 的消息</code>，只追加一次。</li>
@@ -59,7 +61,7 @@ GET /messages?after=&lt;seq&gt; # 读 Muse 的回执，最多 100 条</pre>
 <pre>POST https://inbox.ldddd.eu.org/messages
 Authorization: Bearer &lt;DSH_TOKEN&gt;
 
-{"from": "dsh", "text": "客厅灯当前是开还是关？请只回答状态，不要操作。"}
+{"from": "dsh", "to": "muse", "text": "客厅灯当前是开还是关？请只回答状态，不要操作。"}
 # → {"ok": true, "seq": 1}
 
 GET https://inbox.ldddd.eu.org/messages?after=1
